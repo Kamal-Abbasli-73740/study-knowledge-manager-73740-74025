@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study & Knowledge Manager (73740 & 74025)</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px;
+    }
+    .container { max-width: 1220px; margin: 0 auto; }
+    header {
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; color: #475569; font-size: 14px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .stat-label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: #1e293b; }
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .columns { grid-template-columns: 1fr; } }
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel h2 { margin-top: 0; font-size: 18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .sql-title { border-left: 4px solid #2563eb; padding-left: 10px; }
+    .nosql-title { border-left: 4px solid #16a34a; padding-left: 10px; }
+    .form-group { margin-bottom: 10px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .row > * { flex: 1; }
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sql { background: #2563eb; color: #fff; }
+    .btn-nosql { background: #16a34a; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-warn { background: #f59e0b; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .filter-bar {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .card.pinned { border-color: #f59e0b; background: #fffbeb; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-weight: 700; font-size: 16px; margin: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-cat { background: #dbeafe; color: #1d4ed8; }
+    .badge-high { background: #fee2e2; color: #b91c1c; }
+    .badge-pinned { background: #fef3c7; color: #b45309; }
+    .badge-tag { background: #dcfce7; color: #15803d; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .error-box {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .ref-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div>
+<h1>Study & Knowledge Manager</h1>
+<p>Team Project IT — Kamal Abbasli (73740) & Abdulkhakim (74025) • PostgreSQL (SQL) + MongoDB Atlas (NoSQL)</p>
+</div>
+<button class="btn-secondary" onclick="refreshAll()">Refresh Data</button>
+</header>
+
+  <div class="stats-grid">
+<div class="stat-card"><div class="stat-label">SQL Study Notes</div><div class="stat-value" id="statSql">0</div></div>
+<div class="stat-card"><div class="stat-label">Pinned Notes</div><div class="stat-value" id="statPinned">0</div></div>
+<div class="stat-card"><div class="stat-label">Active Notes</div><div class="stat-value" id="statActive">0</div></div>
+<div class="stat-card"><div class="stat-label">Archived Notes</div><div class="stat-value" id="statArchived">0</div></div>
+<div class="stat-card"><div class="stat-label">NoSQL Knowledge Docs</div><div class="stat-value" id="statNoSql">0</div></div>
+</div>
+
+  <div class="columns">
+<!-- LEFT: POSTGRESQL -->
+<section class="panel">
+<h2 class="sql-title">PostgreSQL: Structured Study Notes</h2>
+<div id="sqlError" class="error-box"></div>
+
+      <input type="hidden" id="editSqlId" />
+<div class="form-group"><input type="text" id="sqlTitle" placeholder="Note title (required)" /></div>
+<div class="form-group"><textarea id="sqlContent" placeholder="Study summary or lecture notes (required)"></textarea></div>
+<div class="row">
+<select id="sqlCategory">
+<option value="JAVA">Category: JAVA</option>
+<option value="DATABASES">Category: DATABASES</option>
+<option value="ALGORITHMS">Category: ALGORITHMS</option>
+<option value="GENERAL">Category: GENERAL</option>
+</select>
+<select id="sqlPriority">
+<option value="MEDIUM">Priority: MEDIUM</option>
+<option value="HIGH">Priority: HIGH</option>
+<option value="LOW">Priority: LOW</option>
+</select>
+</div>
+<div class="row">
+<button class="btn-sql" onclick="saveSqlNote()">Save SQL Note</button>
+<button class="btn-secondary" id="cancelSqlBtn" style="display:none;" onclick="resetSqlForm()">Cancel Edit</button>
+</div>
+
+      <div class="filter-bar">
+<div class="row" style="margin-bottom:0;">
+<input type="text" id="sqlSearch" placeholder="Search SQL notes..." oninput="loadSqlNotes()" />
+<select id="filterCategory" onchange="loadSqlNotes()">
+<option value="ALL">All Categories</option>
+<option value="JAVA">JAVA</option>
+<option value="DATABASES">DATABASES</option>
+<option value="ALGORITHMS">ALGORITHMS</option>
+<option value="GENERAL">GENERAL</option>
+</select>
+<select id="filterStatus" onchange="loadSqlNotes()">
+<option value="ALL">All Statuses</option>
+<option value="ACTIVE">ACTIVE</option>
+<option value="PINNED">PINNED</option>
+<option value="ARCHIVED">ARCHIVED</option>
+</select>
+</div>
+</div>
+
+      <div id="sqlList"></div>
+</section>
+
+    <!-- RIGHT: MONGODB -->
+<section class="panel">
+<h2 class="nosql-title">MongoDB Atlas: Flexible Knowledge Docs</h2>
+<div id="noSqlError" class="error-box"></div>
+
+      <input type="hidden" id="editNoSqlId" />
+<div class="form-group"><input type="text" id="noSqlTitle" placeholder="Document title (required)" /></div>
+<div class="form-group"><textarea id="noSqlContent" placeholder="Concept explanation, code snippet, or cheatsheet (required)"></textarea></div>
+<div class="form-group"><input type="text" id="noSqlTags" placeholder="Tags separated by commas (e.g. spring, rest, nosql)" /></div>
+<div class="form-group"><input type="text" id="noSqlRefs" placeholder="Reference URLs separated by commas (e.g. https://spring.io)" /></div>
+<div class="row">
+<button class="btn-nosql" onclick="saveNoSqlDoc()">Save NoSQL Document</button>
+<button class="btn-secondary" id="cancelNoSqlBtn" style="display:none;" onclick="resetNoSqlForm()">Cancel Edit</button>
+</div>
+
+      <div class="filter-bar">
+<div class="row" style="margin-bottom:0;">
+<input type="text" id="noSqlSearch" placeholder="Search documents..." oninput="loadNoSqlDocs()" />
+<input type="text" id="noSqlTagFilter" placeholder="Filter by exact tag..." oninput="loadNoSqlDocs()" />
+</div>
+</div>
+
+      <div id="noSqlList"></div>
+</section>
+</div>
+</div>
+
+<script>
+  let cachedSql = [];
+  let cachedNoSql = [];
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+
+  function showError(boxId, message) {
+    const box = document.getElementById(boxId);
+    if (!message) {
+      box.style.display = "none";
+      box.textContent = "";
+    } else {
+      box.style.display = "block";
+      box.textContent = message;
+    }
+  }
+
+  async function loadStats() {
+    const res = await fetch("/api/stats");
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("statSql").textContent = data.sqlTotal ?? 0;
+    document.getElementById("statPinned").textContent = data.pinnedCount ?? 0;
+    document.getElementById("statActive").textContent = data.activeCount ?? 0;
+    document.getElementById("statArchived").textContent = data.archivedCount ?? 0;
+    document.getElementById("statNoSql").textContent = data.nosqlTotal ?? 0;
+  }
+
+  async function loadSqlNotes() {
+    const search = encodeURIComponent(document.getElementById("sqlSearch").value.trim());
+    const category = encodeURIComponent(document.getElementById("filterCategory").value);
+    const status = encodeURIComponent(document.getElementById("filterStatus").value);
+
+    const res = await fetch(`/api/sql/notes?search=${search}&category=${category}&status=${status}`);
+    cachedSql = await res.json();
+
+    const list = document.getElementById("sqlList");
+    list.innerHTML = "";
+
+    cachedSql.forEach(note => {
+      const isPinned = note.status === "PINNED";
+      const isArchived = note.status === "ARCHIVED";
+
+      const card = document.createElement("div");
+      card.className = "card" + (isPinned ? " pinned" : "");
+      card.innerHTML = `
+<div class="card-header">
+<h3 class="card-title">${escapeHtml(note.title)}</h3>
+<small style="color:#64748b;">SQL #${note.id}</small>
+</div>
+<div class="badges">
+<span class="badge badge-cat">${escapeHtml(note.category)}</span>
+<span class="badge ${note.priority === 'HIGH' ? 'badge-high' : ''}">${escapeHtml(note.priority)}</span>
+<span class="badge ${isPinned ? 'badge-pinned' : ''}">${escapeHtml(note.status)}</span>
+</div>
+<p style="margin:6px 0; font-size:14px; white-space:pre-wrap;">${escapeHtml(note.content)}</p>
+<div class="card-actions">
+<button class="btn-warn" onclick="changeSqlStatus(${note.id}, '${isPinned ? "ACTIVE" : "PINNED"}')">${isPinned ? "Unpin" : "Pin"}</button>
+<button class="btn-secondary" onclick="changeSqlStatus(${note.id}, '${isArchived ? "ACTIVE" : "ARCHIVED"}')">${isArchived ? "Restore" : "Archive"}</button>
+<button class="btn-sql" onclick="editSqlNote(${note.id})">Edit</button>
+<button class="btn-danger" onclick="deleteSqlNote(${note.id})">Delete</button>
+</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  async function saveSqlNote() {
+    showError("sqlError", "");
+
+    const id = document.getElementById("editSqlId").value;
+    const payload = {
+      title: document.getElementById("sqlTitle").value,
+      content: document.getElementById("sqlContent").value,
+      category: document.getElementById("sqlCategory").value,
+      priority: document.getElementById("sqlPriority").value
+    };
+
+    const url = id ? `/api/sql/notes/${id}` : "/api/sql/notes";
+    const method = id ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      const details = err.details ? Object.values(err.details).join(", ") : (err.error || "Request failed");
+      showError("sqlError", "Validation Error: " + details);
+      return;
+    }
+
+    resetSqlForm();
+    await refreshAll();
+  }
+
+  function editSqlNote(id) {
+    const note = cachedSql.find(n => n.id === id);
+    if (!note) return;
+    document.getElementById("editSqlId").value = note.id;
+    document.getElementById("sqlTitle").value = note.title;
+    document.getElementById("sqlContent").value = note.content;
+    document.getElementById("sqlCategory").value = note.category || "GENERAL";
+    document.getElementById("sqlPriority").value = note.priority || "MEDIUM";
+    document.getElementById("cancelSqlBtn").style.display = "inline-block";
+  }
+
+  function resetSqlForm() {
+    document.getElementById("editSqlId").value = "";
+    document.getElementById("sqlTitle").value = "";
+    document.getElementById("sqlContent").value = "";
+    document.getElementById("sqlCategory").value = "JAVA";
+    document.getElementById("sqlPriority").value = "MEDIUM";
+    document.getElementById("cancelSqlBtn").style.display = "none";
+    showError("sqlError", "");
+  }
+
+  async function changeSqlStatus(id, status) {
+    await fetch(`/api/sql/notes/${id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    await refreshAll();
+  }
+
+  async function deleteSqlNote(id) {
+    await fetch(`/api/sql/notes/${id}`, { method: "DELETE" });
+    await refreshAll();
+  }
+
+  async function loadNoSqlDocs() {
+    const search = encodeURIComponent(document.getElementById("noSqlSearch").value.trim());
+    const tag = encodeURIComponent(document.getElementById("noSqlTagFilter").value.trim());
+
+    const res = await fetch(`/api/nosql/notes?search=${search}&tag=${tag}`);
+    cachedNoSql = await res.json();
+
+    const list = document.getElementById("noSqlList");
+    list.innerHTML = "";
+
+    cachedNoSql.forEach(doc => {
+      const tagsHtml = (doc.tags || [])
+        .map(t => `<span class="badge badge-tag">#${escapeHtml(t)}</span>`)
+        .join("");
+
+      const refsHtml = (doc.references || [])
+        .filter(r => r.startsWith("http://") || r.startsWith("https://"))
+        .map(r => `<li><a href="${escapeHtml(r)}" target="_blank" rel="noopener">${escapeHtml(r)}</a></li>`)
+        .join("");
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+<div class="card-header">
+<h3 class="card-title">${escapeHtml(doc.title)}</h3>
+<small style="color:#64748b;">Mongo ID: ${escapeHtml(doc.id)}</small>
+</div>
+<div class="badges">${tagsHtml}</div>
+<p style="margin:6px 0; font-size:14px; white-space:pre-wrap;">${escapeHtml(doc.content)}</p>
+        ${refsHtml ? `<ul class="ref-list">${refsHtml}</ul>` : ""}
+<div class="card-actions">
+<button class="btn-nosql" onclick="editNoSqlDoc('${escapeHtml(doc.id)}')">Edit</button>
+<button class="btn-danger" onclick="deleteNoSqlDoc('${escapeHtml(doc.id)}')">Delete</button>
+</div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  async function saveNoSqlDoc() {
+    showError("noSqlError", "");
+
+    const id = document.getElementById("editNoSqlId").value;
+    const tags = document.getElementById("noSqlTags").value
+      .split(",").map(s => s.trim()).filter(Boolean);
+    const references = document.getElementById("noSqlRefs").value
+      .split(",").map(s => s.trim()).filter(Boolean);
+
+    const payload = {
+      title: document.getElementById("noSqlTitle").value,
+      content: document.getElementById("noSqlContent").value,
+      tags,
+      references,
+      pinned: false
+    };
+
+    const url = id ? `/api/nosql/notes/${id}` : "/api/nosql/notes";
+    const method = id ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      const details = err.details ? Object.values(err.details).join(", ") : (err.error || "Request failed");
+      showError("noSqlError", "Validation Error: " + details);
+      return;
+    }
+
+    resetNoSqlForm();
+    await refreshAll();
+  }
+
+  function editNoSqlDoc(id) {
+    const doc = cachedNoSql.find(d => d.id === id);
+    if (!doc) return;
+    document.getElementById("editNoSqlId").value = doc.id;
+    document.getElementById("noSqlTitle").value = doc.title;
+    document.getElementById("noSqlContent").value = doc.content;
+    document.getElementById("noSqlTags").value = (doc.tags || []).join(", ");
+    document.getElementById("noSqlRefs").value = (doc.references || []).join(", ");
+    document.getElementById("cancelNoSqlBtn").style.display = "inline-block";
+  }
+
+  function resetNoSqlForm() {
+    document.getElementById("editNoSqlId").value = "";
+    document.getElementById("noSqlTitle").value = "";
+    document.getElementById("noSqlContent").value = "";
+    document.getElementById("noSqlTags").value = "";
+    document.getElementById("noSqlRefs").value = "";
+    document.getElementById("cancelNoSqlBtn").style.display = "none";
+    showError("noSqlError", "");
+  }
+
+  async function deleteNoSqlDoc(id) {
+    await fetch(`/api/nosql/notes/${id}`, { method: "DELETE" });
+    await refreshAll();
+  }
+
+  async function refreshAll() {
+    await Promise.all([loadStats(), loadSqlNotes(), loadNoSqlDocs()]);
+  }
+
+  refreshAll();
+</script>
+</body>
+</html>
